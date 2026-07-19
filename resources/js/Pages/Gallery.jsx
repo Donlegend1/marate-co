@@ -14,12 +14,23 @@ const galleryImages = [
 ];
 
 export default function Gallery() {
+    const baseUrl = (import.meta.env.VITE_APP_URL ?? '').replace(/\/$/, '');
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        "name": "Marete & Co Realty Portfolio Gallery",
+        "description": "Curated collection of visual portfolios for luxury villas, apartments, townhouses and premium plots in Nairobi.",
+        "url": `${baseUrl}/gallery`,
+        "image": galleryImages.map(img => img.src)
+    };
+
     return (
         <MainLayout>
             <Seo
                 title="Portfolio Gallery - Luxury Homes & Estates"
                 description="View our curated photo gallery showcasing luxury houses, penthouse interiors, pools, kitchens, and scenic land locations across Nairobi."
                 path="/gallery"
+                schema={schema}
             />
 
             {/* Page Banner */}

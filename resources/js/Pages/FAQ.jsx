@@ -48,12 +48,27 @@ export default function FAQ() {
         setOpenIndex(openIndex === idx ? null : idx);
     };
 
+    const baseUrl = (import.meta.env.VITE_APP_URL ?? '').replace(/\/$/, '');
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(faq => ({
+            "@type": "Question",
+            "name": faq.question,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": faq.answer
+            }
+        }))
+    };
+
     return (
         <MainLayout>
             <Seo
                 title="FAQ - Real Estate Advice & Regulations"
                 description="Frequently asked questions about buying, renting, and investing in property in Nairobi, Kenya. Understand stamp duty, freehold vs leasehold, and foreign ownership rules."
                 path="/faq"
+                schema={schema}
             />
 
             {/* Page Banner */}

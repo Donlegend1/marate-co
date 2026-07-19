@@ -25,12 +25,48 @@ export default function Home({ products, stats, testimonials, faqs }) {
         router.get('/products', params);
     };
 
+    const baseUrl = (import.meta.env.VITE_APP_URL ?? '').replace(/\/$/, '');
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "RealEstateAgent",
+        "name": "Marete & Co Realty",
+        "image": `${baseUrl}/images/og-cover.jpg`,
+        "@id": `${baseUrl}/#realestateagent`,
+        "url": baseUrl,
+        "telephone": "+254 746 242 233",
+        "priceRange": "$$$$",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Block B",
+            "addressLocality": "Nairobi",
+            "addressCountry": "KE"
+        },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": -1.2921,
+            "longitude": 36.8219
+        },
+        "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+            ],
+            "opens": "08:00",
+            "closes": "17:30"
+        }
+    };
+
     return (
         <MainLayout>
             <Seo
                 title="Luxury Real Estate Nairobi"
                 description="Discover Kenya's finest addresses with Marete & Co Realty. Premium property sales, rentals, land acquisitions, off-plan investment, and property management in Nairobi."
                 path="/"
+                schema={schema}
             />
 
             {/* ── HERO SECTION WITH GLASSMORPHISM FILTER ── */}

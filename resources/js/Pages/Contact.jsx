@@ -13,13 +13,13 @@ const contactInfo = [
     icon: "Phone",
     label: "Phone Number",
     value: "+254 746 242233",
-    href: "tel:+254702345678",
+    href: "tel:+254746242233",
   },
   {
     icon: "Chat",
     label: "WhatsApp Chat",
     value: "+254 746 242233",
-    href: "https://wa.me/254702345678",
+    href: "https://wa.me/254746242233",
   },
   {
     icon: "Location",
@@ -145,12 +145,41 @@ export default function Contact() {
     });
   };
 
+  const baseUrl = (import.meta.env.VITE_APP_URL ?? '').replace(/\/$/, '');
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": `${baseUrl}/contact/#webpage`,
+        "url": `${baseUrl}/contact`,
+        "name": "Contact Us - Marete & Co Realty",
+        "description": "Get in touch with Marete & Co Realty. Schedule private viewings of Karen and Runda villas, discuss property management contracts, or off-plan listings."
+      },
+      {
+        "@type": "RealEstateAgent",
+        "@id": `${baseUrl}/#realestateagent`,
+        "name": "Marete & Co Realty",
+        "url": baseUrl,
+        "telephone": "+254 746 242 233",
+        "email": "Mareteco9@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Block B",
+          "addressLocality": "Nairobi",
+          "addressCountry": "KE"
+        }
+      }
+    ]
+  };
+
   return (
     <MainLayout>
       <Seo
         title='Contact Our Consultants'
         description='Get in touch with Marete & Co Realty. Schedule private viewings of Karen and Runda villas, discuss property management contracts, or off-plan listings.'
         path='/contact'
+        schema={schema}
       />
 
       {/* Page Banner */}
@@ -394,6 +423,7 @@ export default function Contact() {
           <img
             src='https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80'
             alt='Nairobi map style background'
+            loading='lazy'
             className='w-full h-full object-cover opacity-20'
           />
         </div>

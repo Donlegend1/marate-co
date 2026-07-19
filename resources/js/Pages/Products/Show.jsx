@@ -87,12 +87,57 @@ export default function Show({ product, related }) {
 
 
 
+    const baseUrl = (import.meta.env.VITE_APP_URL ?? '').replace(/\/$/, '');
+    const numericPrice = parseInt((specs.price || '').replace(/[^0-9]/g, '')) || 0;
+    
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "SingleFamilyResidence",
+        "name": product.name,
+        "description": product.tagline || product.description,
+        "image": images.map(img => getImageUrl(img)),
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": location,
+            "addressRegion": "Nairobi",
+            "addressCountry": "KE"
+        },
+        "numberOfRooms": (bedrooms || 0) + (bathrooms || 0),
+        "numberOfBedrooms": bedrooms || 0,
+        "numberOfBathrooms": bathrooms || 0,
+        "floorSize": area ? {
+            "@type": "QuantitativeValue",
+            "value": parseInt(area.replace(/[^0-9]/g, '')) || 0,
+            "unitCode": area.toLowerCase().includes('sq') ? 'FTK' : 'MTK'
+        } : undefined,
+        "offers": numericPrice > 0 ? {
+            "@type": "Offer",
+            "priceCurrency": "KES",
+            "price": numericPrice,
+            "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": numericPrice,
+                "priceCurrency": "KES",
+                "referenceQuantity": {
+                    "@type": "QuantitativeValue",
+                    "value": 1,
+                    "unitCode": "C62"
+                }
+            }
+        } : {
+            "@type": "Offer",
+            "price": "Price on Request"
+        }
+    };
+
     return (
         <MainLayout>
             <Seo
                 title={product.name}
                 description={product.tagline || product.description.substring(0, 150)}
                 path={`/products/${product.slug}`}
+                image={product.image || activeImage}
+                schema={schema}
             />
 
             {/* Property Hero cover banner */}

@@ -85,12 +85,33 @@ export default function Products({ products }) {
         setFilteredProducts(result);
     }, [searchTerm, selectedCategory, selectedLocation, selectedPriceRange, products]);
 
+    const baseUrl = (import.meta.env.VITE_APP_URL ?? '').replace(/\/$/, '');
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Marete & Co Realty Listings",
+        "description": "Exclusive portfolio of luxury houses, villas, townhouses, penthouses, and residential land plots for sale and rent in Nairobi.",
+        "url": `${baseUrl}/products`,
+        "numberOfItems": products.length,
+        "itemListElement": products.map((product, index) => ({
+            "@type": "ListItem",
+            "position": index + 1,
+            "url": `${baseUrl}/products/${product.slug}`,
+            "name": product.name,
+            "description": product.tagline || product.description.substring(0, 150),
+            "image": product.image && (product.image.startsWith('http') || product.image.startsWith('/') 
+                ? product.image 
+                : `${baseUrl}/images/products/${product.image}`)
+        }))
+    };
+
     return (
         <MainLayout>
             <Seo
                 title="Premium Nairobi Real Estate Listings"
                 description="Explore Marete & Co Realty's exclusive portfolio of luxury houses, villas, townhouses, penthouses, and residential land plots for sale and rent in Nairobi."
                 path="/products"
+                schema={schema}
             />
 
             {/* Header Banner */}

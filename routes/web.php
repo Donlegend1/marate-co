@@ -3,6 +3,8 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\ProfileController;
@@ -14,9 +16,24 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', fn() => Inertia::render('About'))->name('about');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 Route::get('/faq', fn() => Inertia::render('FAQ'))->name('faq');
 Route::get('/contact', fn() => Inertia::render('Contact'))->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+// SEO / Search Engines
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', function () {
+    $content = "User-agent: *\n" .
+               "Allow: /\n" .
+               "Disallow: /admin\n" .
+               "Disallow: /login\n" .
+               "Disallow: /register\n" .
+               "Disallow: /password/\n" .
+               "Disallow: /dashboard\n\n" .
+               "Sitemap: " . route('sitemap');
+    return response($content, 200)->header('Content-Type', 'text/plain');
+})->name('robots');
 
 // User dashboard (default fallback/authenticated)
 Route::get('/dashboard', function () {

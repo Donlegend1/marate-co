@@ -98,7 +98,7 @@ export default function Footer() {
               <span>📍</span> Nairobi, Kenya
             </li>
             <li className='flex items-center gap-2'>
-              <span>📞</span> +254 702 345 678
+              <span>📞</span> +254 746 242 233
             </li>
             <li className='flex items-center gap-2'>
               <span>✉️</span> Mareteco9@gmail.com

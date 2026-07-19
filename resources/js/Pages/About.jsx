@@ -28,12 +28,42 @@ const timeline = [
 ];
 
 export default function About() {
+    const baseUrl = (import.meta.env.VITE_APP_URL ?? '').replace(/\/$/, '');
+    const schema = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "AboutPage",
+                "@id": `${baseUrl}/about/#webpage`,
+                "url": `${baseUrl}/about`,
+                "name": "About Us - Marete & Co Realty",
+                "description": "Learn about Marete & Co Realty — Nairobi's premier boutique real estate agency specializing in luxury sales, rentals, land, and off-plan advisory."
+            },
+            {
+                "@type": "RealEstateAgent",
+                "@id": `${baseUrl}/#realestateagent`,
+                "name": "Marete & Co Realty",
+                "url": baseUrl,
+                "logo": `${baseUrl}/images/logo.png`,
+                "telephone": "+254 746 242 233",
+                "email": "Mareteco9@gmail.com",
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "Block B",
+                    "addressLocality": "Nairobi",
+                    "addressCountry": "KE"
+                }
+            }
+        ]
+    };
+
     return (
         <MainLayout>
             <Seo
                 title="About Us - Luxury Property Consultants"
                 description="Learn about Marete & Co Realty — Nairobi's premier boutique real estate agency specializing in luxury sales, rentals, land, and off-plan advisory."
                 path="/about"
+                schema={schema}
             />
 
             {/* Page Banner */}
@@ -69,6 +99,7 @@ export default function About() {
                             <img
                                 src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80"
                                 alt="Luxury Villa Nairobi"
+                                loading="lazy"
                                 className="w-full h-full object-cover"
                             />
                         </div>
@@ -153,6 +184,7 @@ export default function About() {
                                 <img
                                     src="/images/ceo.jpeg"
                                     alt="Tasnim Rajab, CEO of Marete & Co"
+                                    loading="lazy"
                                     className="w-full h-72 md:h-full object-cover"
                                 />
                             </div>
