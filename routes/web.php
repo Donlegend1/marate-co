@@ -5,6 +5,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\ProfileController;
@@ -20,6 +21,7 @@ Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 Route::get('/faq', fn() => Inertia::render('FAQ'))->name('faq');
 Route::get('/contact', fn() => Inertia::render('Contact'))->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::post('/testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
 
 // SEO / Search Engines
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

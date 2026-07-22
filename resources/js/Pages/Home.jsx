@@ -3,7 +3,7 @@ import MainLayout from '@/Layouts/MainLayout';
 import Seo from '@/Components/Seo';
 import ProductCard from '@/Components/ProductCard';
 import FaqAccordion from '@/Components/FaqAccordion';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 
 export default function Home({ products, stats, testimonials, faqs }) {
     const [searchQuery, setSearchQuery] = useState({
@@ -11,6 +11,26 @@ export default function Home({ products, stats, testimonials, faqs }) {
         category: '',
         priceRange: '',
     });
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const { data, setData, post, processing, errors, reset } = useForm({
+        name: '',
+        location: '',
+        rating: 5,
+        quote: '',
+    });
+
+    const handleTestimonialSubmit = (e) => {
+        e.preventDefault();
+        post('/testimonials', {
+            onSuccess: () => {
+                reset();
+                setIsModalOpen(false);
+                alert('Thank you! Your testimonial has been shared successfully.');
+            }
+        });
+    };
 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
@@ -238,22 +258,139 @@ export default function Home({ products, stats, testimonials, faqs }) {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                         {testimonials.map((t, idx) => (
                             <div 
-                                key={idx} 
+                                key={t.id || idx} 
                                 className="bg-maroon-950/40 backdrop-blur border border-maroon-500/20 rounded-xl p-8 relative flex flex-col justify-between"
                             >
                                 <span className="text-5xl text-white/10 absolute top-4 left-4 font-serif">“</span>
                                 <p className="text-sm text-slate-100 leading-relaxed italic relative z-10 pt-4 mb-6">
                                     "{t.quote}"
                                 </p>
-                                <div className="border-t border-maroon-500/20 pt-4 flex flex-col">
-                                    <span className="font-bold text-sm text-white">{t.name}</span>
-                                    <span className="text-xs text-maroon-100 mt-1">{t.location}</span>
+                                <div className="border-t border-maroon-500/20 pt-4">
+                                    <div className="flex justify-between items-start gap-4">
+                                        <div className="flex flex-col">
+                                            <span className="font-bold text-sm text-white">{t.name}</span>
+                                            {t.location && <span className="text-xs text-maroon-100 mt-1">{t.location}</span>}
+                                        </div>
+                                        {t.rating && (
+                                            <div className="text-amber-300 text-[10px] sm:text-xs shrink-0 tracking-tighter">
+                                                {'★'.repeat(t.rating)}
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         ))}
                     </div>
+
+                    <div className="mt-12 text-center">
+                        <button
+                            onClick={() => setIsModalOpen(true)}
+                            className="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-maroon-950 font-bold px-8 py-3.5 rounded-lg text-xs uppercase tracking-wider transition-all shadow hover:shadow-lg hover:scale-[1.02]"
+                        >
+                            ✍️ Share Your Experience
+                        </button>
+                    </div>
                 </div>
             </section>
+
+            {/* ── TESTIMONIAL SUBMISSION MODAL ── */}
+            {isModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-slate-900 border border-slate-800 text-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden p-6 relative">
+                        <button
+                            onClick={() => {
+                                setIsModalOpen(false);
+                                reset();
+                            }}
+                            className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors text-lg font-bold"
+                            aria-label="Close modal"
+                        >
+                            ✕
+                        </button>
+                        
+                        <h3 className="font-serif text-2xl font-bold text-white mb-2">Share Your Experience</h3>
+                        <p className="text-xs text-slate-400 mb-6">
+                            Thank you for partnering with Marete & Co. Your feedback helps us continue providing Nairobi's premier real estate services.
+                        </p>
+
+                        <form onSubmit={handleTestimonialSubmit} className="space-y-4">
+                            <div>
+                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5" htmlFor="testimonial-name">
+                                    Full Name <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    id="testimonial-name"
+                                    type="text"
+                                    required
+                                    value={data.name}
+                                    onChange={(e) => setData('name', e.target.value)}
+                                    placeholder="e.g. Sarah Sterling"
+                                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm focus:border-maroon-500 focus:ring-1 focus:ring-maroon-500 text-white focus:outline-none"
+                                />
+                                {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5" htmlFor="testimonial-location">
+                                    Occupation / Location <span className="text-slate-500">(Optional)</span>
+                                </label>
+                                <input
+                                    id="testimonial-location"
+                                    type="text"
+                                    value={data.location}
+                                    onChange={(e) => setData('location', e.target.value)}
+                                    placeholder="e.g. Expats Community, Karen"
+                                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm focus:border-maroon-500 focus:ring-1 focus:ring-maroon-500 text-white focus:outline-none"
+                                />
+                                {errors.location && <p className="text-red-500 text-xs mt-1">{errors.location}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5" htmlFor="testimonial-rating">
+                                    Rating
+                                </label>
+                                <div className="flex gap-2 items-center">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <button
+                                            key={star}
+                                            type="button"
+                                            onClick={() => setData('rating', star)}
+                                            className="text-2xl focus:outline-none transition-transform hover:scale-110"
+                                        >
+                                            <span className={star <= data.rating ? 'text-amber-400' : 'text-slate-600'}>★</span>
+                                        </button>
+                                    ))}
+                                </div>
+                                {errors.rating && <p className="text-red-500 text-xs mt-1">{errors.rating}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5" htmlFor="testimonial-quote">
+                                    Your Review <span className="text-red-500">*</span>
+                                </label>
+                                <textarea
+                                    id="testimonial-quote"
+                                    required
+                                    rows={4}
+                                    value={data.quote}
+                                    onChange={(e) => setData('quote', e.target.value)}
+                                    placeholder="Tell others about your experience working with Marete & Co Realty..."
+                                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm focus:border-maroon-500 focus:ring-1 focus:ring-maroon-500 resize-none text-white focus:outline-none"
+                                />
+                                {errors.quote && <p className="text-red-500 text-xs mt-1">{errors.quote}</p>}
+                            </div>
+
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="w-full bg-maroon-600 hover:bg-maroon-500 disabled:bg-slate-700 text-white font-bold py-3.5 rounded-lg text-xs uppercase tracking-wider transition-colors shadow"
+                            >
+                                {processing ? "Submitting..." : "Submit Testimonial"}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* ── ACCORDION FAQS ── */}
             <section className="py-24 bg-white">
